@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Math - Addition | Học & Thực hành</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #000000;
+      color: #ffffff;
+      font-family: "Comic Sans MS", "Chalkboard SE", "Bradley Hand", cursive, sans-serif;
+      padding: 24px 18px 48px;
+    }
+    .board {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .mode-bar, .toolbar, .replay-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    button, input {
+      background: #000000;
+      color: #ffffff;
+      border: 1px solid #555555;
+      padding: 6px 10px;
+      font: inherit;
+      font-size: 14px;
+    }
+    button { cursor: pointer; }
+    button.active {
+      border-color: #fde047;
+      color: #fde047;
+    }
+    button.replay-btn {
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+    button.speed-btn.selected {
+      border-color: #4ade80;
+      color: #4ade80;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    .canvas-area {
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      padding: 16px 0;
+    }
+    .expr {
+      font-size: 36px;
+      color: #ffffff;
+      letter-spacing: 2px;
+    }
+    .expr .ans { color: #4ade80; }
+    .expr .dim { opacity: 0.25; }
+    svg.number-line {
+      width: 100%;
+      max-width: 880px;
+      height: 150px;
+      overflow: visible;
+    }
+    .arc-path {
+      fill: none;
+      stroke: #fde047;
+      stroke-width: 2.4;
+      stroke-dasharray: 240;
+      stroke-dashoffset: 240;
+      transition: stroke-dashoffset var(--arc-duration, 0.35s) ease-out;
+    }
+    .arc-path.drawn { stroke-dashoffset: 0; }
+    .col-table {
+      border-collapse: collapse;
+      font-size: 40px;
+      line-height: 1.25;
+      text-align: right;
+    }
+    .col-table td {
+      padding: 2px 10px;
+      min-width: 44px;
+    }
+    .carry td {
+      color: #fde047;
+      font-size: 22px;
+      padding-bottom: 0;
+    }
+    .op { color: #38bdf8; }
+    .line td { border-top: 3px solid #ffffff; }
+    .sum td { color: #4ade80; }
+    .hidden-cell { visibility: hidden; }
+    .col-focus {
+      outline: 1px dashed #fde047;
+      outline-offset: -2px;
+    }
+    .practice-box {
+      display: none;
+      border-top: 1px solid #333333;
+      padding-top: 20px;
+      margin-top: 14px;
+      text-align: center;
+    }
+    .practice-box.show { display: block; }
+    .practice-prompt {
+      font-size: 34px;
+      margin-bottom: 14px;
+    }
+    .setup-wrap {
+      display: none;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .setup-wrap.show { display: flex; }
+    .setup-table {
+      border-collapse: collapse;
+      font-size: 32px;
+      text-align: center;
+    }
+    .setup-table td {
+      padding: 4px 6px;
+      min-width: 48px;
+    }
+    .setup-carry input {
+      width: 44px;
+      height: 30px;
+      font-size: 16px;
+      text-align: center;
+      border-color: #fde047;
+      color: #fde047;
+      padding: 2px;
+    }
+    .setup-sum td { border-top: 3px solid #ffffff; }
+    .setup-sum input {
+      width: 48px;
+      height: 46px;
+      font-size: 26px;
+      text-align: center;
+      border-color: #4ade80;
+      color: #4ade80;
+      padding: 2px;
+    }
+    .setup-sum input.ok { border-color: #4ade80; background: rgba(74, 222, 128, 0.14); }
+    .setup-sum input.err { border-color: #f87171; background: rgba(248, 113, 113, 0.14); }
+    .practice-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .practice-row input {
+      width: 140px;
+      font-size: 22px;
+      text-align: center;
+      border-color: #38bdf8;
+    }
+    .feedback {
+      min-height: 28px;
+      font-size: 18px;
+      color: #fde047;
+    }
+    .feedback.ok { color: #4ade80; }
+    .feedback.err { color: #f87171; }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <div class="mode-bar">
+      <button id="learnModeBtn" class="active" type="button">Học (Bảng xem)</button>
+      <button id="practiceModeBtn" type="button">Thực hành (Tự giải)</button>
+    </div>
+
+    <div class="toolbar" id="toolbar"></div>
+
+    <div class="replay-bar">
+      <button class="replay-btn" id="replayBtn" type="button">Replay steps</button>
+      <button id="stepOnceBtn" type="button">Next step</button>
+      <button id="showAllBtn" type="button">Show all</button>
+      <button class="speed-btn" id="slowBtn" type="button">Slow</button>
+      <button class="speed-btn selected" id="normalBtn" type="button">Normal</button>
+    </div>
+
+    <div class="canvas-area" id="canvas"></div>
+
+    <div class="practice-box" id="practiceBox">
+      <div class="practice-prompt" id="practicePrompt"></div>
+
+      <div class="setup-wrap" id="setupWrap">
+        <table class="setup-table" id="setupTable"></table>
+      </div>
+
+      <div class="practice-row">
+        <input id="answerInput" type="number" placeholder="Đáp án" autocomplete="off" />
+        <button id="checkBtn" type="button">Kiểm tra</button>
+        <button id="hintBtn" type="button">Gợi ý</button>
+        <button id="nextBtn" type="button">Bài tiếp</button>
+      </div>
+      <div class="feedback" id="feedback"></div>
+    </div>
+  </div>
+
+  <script>
+    const SCENES = [
+      { kind: "line", label: "5 + 3", start: 5, add: 3, min: -2, max: 12, hint: "Bắt đầu từ 5, nhảy 3 bước sang phải." },
+      { kind: "line", label: "7 + 4", start: 7, add: 4, min: 0, max: 14, hint: "Bắt đầu từ 7, nhảy 4 bước sang phải." },
+      { kind: "line", label: "3 + 6 (6 + 3)", start: 6, add: 3, min: 0, max: 12, hint: "Đổi thành 6 + 3: bắt đầu từ 6, nhảy 3 bước sang phải." },
+      { kind: "line", label: "-6 + 4", start: -6, add: 4, min: -10, max: 4, hint: "Bắt đầu từ -6, nhảy 4 bước sang phải." },
+      { kind: "line", label: "-3 + 5", start: -3, add: 5, min: -8, max: 6, hint: "Bắt đầu từ -3, nhảy 5 bước sang phải." },
+      { kind: "line", label: "-7 + 3", start: -7, add: 3, min: -10, max: 2, hint: "Bắt đầu từ -7, nhảy 3 bước sang phải." },
+      { kind: "col", label: "43 + 25", nums: [43, 25], hint: "Cộng cột đơn vị (3 + 5) rồi cột chục (4 + 2)." },
+      { kind: "col", label: "34 + 23", nums: [34, 23], hint: "Cộng cột đơn vị (4 + 3) rồi cột chục (3 + 2)." },
+      { kind: "col", label: "76 + 22", nums: [76, 22], hint: "Cộng cột đơn vị (6 + 2) rồi cột chục (7 + 2)." },
+      { kind: "col", label: "47 + 38", nums: [47, 38], hint: "7 + 8 = 15: ghi 5, nhớ 1 sang cột chục." },
+      { kind: "col", label: "36 + 59", nums: [36, 59], hint: "6 + 9 = 15: ghi 5, nhớ 1 sang cột chục." },
+      { kind: "col", label: "376 + 87", nums: [376, 87], hint: "Căn thẳng hàng đơn vị/chục, nhớ 1 qua từng cột." },
+      { kind: "col", label: "465 + 236 + 75", nums: [465, 236, 75], hint: "Xếp 3 số thẳng cột và cộng từng cột từ phải sang trái." },
+      { kind: "col", label: "1785 + 643 + 89 + 7", nums: [1785, 643, 89, 7], hint: "Xếp 4 số thẳng cột, nhớ số hàng chục sang cột kế tiếp." }
+    ];
+
+    const SPEEDS = {
+      slow: { interval: 1050, arcDuration: "0.7s" },
+      normal: { interval: 550, arcDuration: "0.35s" }
+    };
+
+    const learnModeBtn = document.getElementById("learnModeBtn");
+    const practiceModeBtn = document.getElementById("practiceModeBtn");
+    const toolbar = document.getElementById("toolbar");
+    const canvas = document.getElementById("canvas");
+    const practiceBox = document.getElementById("practiceBox");
+    const practicePrompt = document.getElementById("practicePrompt");
+    const setupWrap = document.getElementById("setupWrap");
+    const setupTable = document.getElementById("setupTable");
+    const answerInput = document.getElementById("answerInput");
+    const checkBtn = document.getElementById("checkBtn");
+    const hintBtn = document.getElementById("hintBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const feedback = document.getElementById("feedback");
+
+    const replayBtn = document.getElementById("replayBtn");
+    const stepOnceBtn = document.getElementById("stepOnceBtn");
+    const showAllBtn = document.getElementById("showAllBtn");
+    const slowBtn = document.getElementById("slowBtn");
+    const normalBtn = document.getElementById("normalBtn");
+
+    let activeIndex = 0;
+    let currentStep = 0;
+    let maxSteps = 0;
+    let playTimer = null;
+    let speedMode = "normal";
+    let isPractice = false;
+
+    function clearTimer() {
+      if (playTimer) {
+        clearInterval(playTimer);
+        playTimer = null;
+      }
+    }
+
+    function applySpeedStyle() {
+      const cfg = SPEEDS[speedMode];
+      canvas.style.setProperty("--arc-duration", cfg.arcDuration);
+      slowBtn.classList.toggle("selected", speedMode === "slow");
+      normalBtn.classList.toggle("selected", speedMode === "normal");
+    }
+
+    function setSpeed(mode) {
+      speedMode = mode;
+      applySpeedStyle();
+      if (playTimer && !isPractice) replaySteps();
+    }
+
+    function getSceneAnswer(scene) {
+      if (scene.kind === "line") return scene.start + scene.add;
+      return scene.nums.reduce((a, b) => a + b, 0);
+    }
+
+    function getColumnData(nums) {
+      const strNums = nums.map(String);
+      const total = nums.reduce((a, b) => a + b, 0);
+      const sumStr = String(total);
+      const width = Math.max(...strNums.map((s) => s.length), sumStr.length);
+
+      const carriesOut = new Array(width).fill("");
+      let carry = 0;
+      for (let c = 0; c < width; c++) {
+        const colIdx = width - 1 - c;
+        let colSum = carry;
+        for (const s of strNums) {
+          const idx = s.length - 1 - c;
+          if (idx >= 0) colSum += Number(s[idx]);
+        }
+        carry = Math.floor(colSum / 10);
+        if (c + 1 < width && carry > 0) carriesOut[colIdx - 1] = String(carry);
+      }
+      return { strNums, total, sumStr, width, carriesOut };
+    }
+
+    function buildNumberLineMarkup(scene, hideAnswer) {
+      const { start, add, min, max } = scene;
+      const end = start + add;
+      const count = max - min + 1;
+      const width = 840;
+      const pad = 48;
+      const stepX = (width - pad * 2) / (count - 1);
+      const xOf = (n) => pad + (n - min) * stepX;
+
+      const xLeft = pad - 28;
+      const xRight = width - pad + 28;
+      const yAxis = 86;
+
+      let ticks = `
+        <line x1="${xLeft}" y1="${yAxis}" x2="${xRight}" y2="${yAxis}" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+        <polyline points="${xLeft + 11},${yAxis - 9} ${xLeft},${yAxis} ${xLeft + 11},${yAxis + 9}" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+        <polyline points="${xRight - 11},${yAxis - 9} ${xRight},${yAxis} ${xRight - 11},${yAxis + 9}" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      `;
+      for (let n = min; n <= max; n++) {
+        const x = xOf(n);
+        ticks += `<line x1="${x}" y1="78" x2="${x}" y2="94" stroke="#ffffff" stroke-width="2" />`;
+        ticks += `<text data-tick="${n}" x="${x}" y="118" fill="#ffffff" font-size="16" text-anchor="middle">${n}</text>`;
+      }
+
+      const dir = add >= 0 ? 1 : -1;
+      let arcs = "";
+      for (let i = 0; i < Math.abs(add); i++) {
+        const a = start + i * dir;
+        const b = a + dir;
+        const x1 = xOf(a);
+        const x2 = xOf(b);
+        const mid = (x1 + x2) / 2;
+        arcs += `<path class="arc-path" data-arc="${i}" d="M ${x1} 76 Q ${mid} 32 ${x2} 76" />`;
+      }
+
+      const rhs = hideAnswer ? "?" : `<span class="ans dim" id="lineAns">${end}</span>`;
+      return `
+        <div class="expr">${start} + ${add < 0 ? `(${add})` : add} = ${rhs}</div>
+        <svg class="number-line" viewBox="0 0 ${width} 135">${ticks}${arcs}</svg>
+      `;
+    }
+
+    function buildColumnMarkup(scene, hideSum) {
+      const { strNums, sumStr, width, carriesOut } = getColumnData(scene.nums);
+
+      const carryRow = `<tr class="carry"><td></td>${carriesOut
+        .map((v, col) => `<td class="hidden-cell" data-carry-col="${col}">${v}</td>`)
+        .join("")}</tr>`;
+
+      const numRows = strNums
+        .map((s, i) => {
+          const padded = s.padStart(width, " ");
+          const op = i === strNums.length - 1 ? "+" : "";
+          return `<tr><td class="op">${op}</td>${padded
+            .split("")
+            .map((ch, col) => `<td data-num-col="${col}">${ch === " " ? "" : ch}</td>`)
+            .join("")}</tr>`;
+        })
+        .join("");
+
+      const sumCells = hideSum
+        ? new Array(width).fill("").map((_, i) => `<td class="${i === width - 1 ? "" : "hidden-cell"}">${i === width - 1 ? "?" : ""}</td>`).join("")
+        : sumStr
+            .padStart(width, " ")
+            .split("")
+            .map((ch, col) => `<td class="hidden-cell" data-sum-col="${col}">${ch === " " ? "" : ch}</td>`)
+            .join("");
+
+      return `<table class="col-table">${carryRow}${numRows}<tr class="line sum"><td></td>${sumCells}</tr></table>`;
+    }
+
+    function buildSetupTable(scene) {
+      const { strNums, sumStr, width } = getColumnData(scene.nums);
+      const sumPadded = sumStr.padStart(width, " ");
+
+      const carryRow = `<tr class="setup-carry"><td></td>${new Array(width)
+        .fill("")
+        .map((_, col) => `<td>${col < width - 1 ? `<input type="text" maxlength="1" data-carry-input="${col}" aria-label="Nhớ cột ${col + 1}" />` : ""}</td>`)
+        .join("")}</tr>`;
+
+      const numRows = strNums
+        .map((s, i) => {
+          const padded = s.padStart(width, " ");
+          const op = i === strNums.length - 1 ? `<span class="op">+</span>` : "";
+          return `<tr><td>${op}</td>${padded
+            .split("")
+            .map((ch) => `<td>${ch === " " ? "" : ch}</td>`)
+            .join("")}</tr>`;
+        })
+        .join("");
+
+      const sumRow = `<tr class="setup-sum"><td></td>${sumPadded
+        .split("")
+        .map((ch, col) => `<td><input type="text" maxlength="1" data-sum-input="${col}" data-expected="${ch === " " ? "" : ch}" aria-label="Kết quả cột ${col + 1}" /></td>`)
+        .join("")}</tr>`;
+
+      setupTable.innerHTML = carryRow + numRows + sumRow;
+
+      const inputs = Array.from(setupTable.querySelectorAll("[data-sum-input]"));
+      inputs.forEach((inp, idx) => {
+        inp.addEventListener("input", () => {
+          inp.classList.remove("ok", "err");
+          const digits = inputs.map((el) => el.value.trim()).join("").replace(/^0+(?=\d)/, "");
+          if (digits) answerInput.value = digits;
+          if (inp.value.trim() !== "" && idx > 0) {
+            inputs[idx - 1].focus();
+          }
+        });
+      });
+    }
+
+    function applyStepState() {
+      const scene = SCENES[activeIndex];
+      if (scene.kind === "line") {
+        const totalSteps = Math.abs(scene.add);
+        const dir = scene.add >= 0 ? 1 : -1;
+        const currentPos = scene.start + currentStep * dir;
+        const endPos = scene.start + scene.add;
+
+        canvas.querySelectorAll("[data-tick]").forEach((el) => {
+          const val = Number(el.dataset.tick);
+          if (!isPractice && currentStep >= totalSteps && val === endPos) el.setAttribute("fill", "#4ade80");
+          else if (!isPractice && val === currentPos) el.setAttribute("fill", "#fde047");
+          else if (val === scene.start) el.setAttribute("fill", "#38bdf8");
+          else el.setAttribute("fill", "#ffffff");
+        });
+
+        canvas.querySelectorAll("[data-arc]").forEach((path) => {
+          const idx = Number(path.dataset.arc);
+          path.classList.toggle("drawn", !isPractice && idx < currentStep);
+        });
+
+        const ansEl = document.getElementById("lineAns");
+        if (ansEl) ansEl.classList.toggle("dim", currentStep < totalSteps);
+      } else {
+        const { width } = getColumnData(scene.nums);
+        const revealedCols = isPractice ? 0 : currentStep;
+
+        canvas.querySelectorAll("td").forEach((td) => td.classList.remove("col-focus"));
+        for (let c = 0; c < width; c++) {
+          const rightOffset = width - 1 - c;
+          const isRevealed = rightOffset < revealedCols;
+          const isCurrent = rightOffset === revealedCols - 1;
+
+          const sumCell = canvas.querySelector(`[data-sum-col="${c}"]`);
+          if (sumCell) sumCell.classList.toggle("hidden-cell", !isRevealed);
+
+          const carryCell = canvas.querySelector(`[data-carry-col="${c}"]`);
+          if (carryCell) carryCell.classList.toggle("hidden-cell", !isRevealed);
+
+          if (!isPractice && isCurrent) {
+            canvas.querySelectorAll(`[data-num-col="${c}"]`).forEach((td) => td.classList.add("col-focus"));
+            if (sumCell) sumCell.classList.add("col-focus");
+          }
+        }
+      }
+
+      stepOnceBtn.disabled = isPractice || currentStep >= maxSteps;
+      showAllBtn.disabled = isPractice || currentStep >= maxSteps;
+      replayBtn.disabled = isPractice;
+    }
+
+    function syncPracticeUI(scene) {
+      practiceBox.classList.toggle("show", isPractice);
+      if (!isPractice) return;
+      practicePrompt.textContent = scene.kind === "line"
+        ? `${scene.start} + ${scene.add < 0 ? `(${scene.add})` : scene.add} = ?`
+        : `${scene.nums.join(" + ")} = ?`;
+
+      const isCol = scene.kind === "col";
+      setupWrap.classList.toggle("show", isCol);
+      if (isCol) {
+        buildSetupTable(scene);
+        const sumInputs = setupTable.querySelectorAll("[data-sum-input]");
+        const last = sumInputs[sumInputs.length - 1];
+        if (last) last.focus();
+      } else {
+        setupTable.innerHTML = "";
+        answerInput.focus();
+      }
+
+      answerInput.value = "";
+      feedback.textContent = "";
+      feedback.className = "feedback";
+    }
+
+    function selectScene(index, autoReplay = true) {
+      clearTimer();
+      activeIndex = index;
+      document.querySelectorAll("#toolbar button").forEach((b, i) => {
+        b.classList.toggle("active", i === index);
+      });
+
+      const scene = SCENES[index];
+      if (scene.kind === "line") {
+        canvas.innerHTML = buildNumberLineMarkup(scene, isPractice);
+        maxSteps = Math.abs(scene.add);
+      } else {
+        canvas.innerHTML = buildColumnMarkup(scene, isPractice);
+        maxSteps = getColumnData(scene.nums).width;
+      }
+
+      applySpeedStyle();
+      currentStep = 0;
+      applyStepState();
+      syncPracticeUI(scene);
+
+      if (!isPractice && autoReplay) replaySteps();
+    }
+
+    function replaySteps() {
+      if (isPractice) return;
+      clearTimer();
+      currentStep = 0;
+      applyStepState();
+      const interval = SPEEDS[speedMode].interval;
+      playTimer = setInterval(() => {
+        if (currentStep >= maxSteps) {
+          clearTimer();
+          return;
+        }
+        currentStep += 1;
+        applyStepState();
+      }, interval);
+    }
+
+    function setMode(practice) {
+      isPractice = practice;
+      learnModeBtn.classList.toggle("active", !practice);
+      practiceModeBtn.classList.toggle("active", practice);
+      selectScene(activeIndex, !practice);
+    }
+
+    learnModeBtn.addEventListener("click", () => setMode(false));
+    practiceModeBtn.addEventListener("click", () => setMode(true));
+
+    stepOnceBtn.addEventListener("click", () => {
+      clearTimer();
+      if (currentStep < maxSteps) {
+        currentStep += 1;
+        applyStepState();
+      }
+    });
+
+    showAllBtn.addEventListener("click", () => {
+      clearTimer();
+      currentStep = maxSteps;
+      applyStepState();
+    });
+
+    replayBtn.addEventListener("click", replaySteps);
+    slowBtn.addEventListener("click", () => setSpeed("slow"));
+    normalBtn.addEventListener("click", () => setSpeed("normal"));
+
+    checkBtn.addEventListener("click", () => {
+      const scene = SCENES[activeIndex];
+      const expected = getSceneAnswer(scene);
+
+      if (scene.kind === "col") {
+        const sumInputs = Array.from(setupTable.querySelectorAll("[data-sum-input]"));
+        let allMatch = true;
+        sumInputs.forEach((inp) => {
+          const exp = inp.dataset.expected;
+          const got = inp.value.trim();
+          const ok = exp === "" ? (got === "" || got === "0") : got === exp;
+          inp.classList.toggle("ok", ok);
+          inp.classList.toggle("err", !ok);
+          if (!ok) allMatch = false;
+        });
+
+        const typedTotal = Number(answerInput.value);
+        const totalMatch = answerInput.value.trim() !== "" && typedTotal === expected;
+
+        if (allMatch || totalMatch) {
+          feedback.textContent = `Đúng rồi! ${scene.label} = ${expected}.`;
+          feedback.className = "feedback ok";
+        } else {
+          feedback.textContent = `Kiểm tra lại từng cột (nhớ cộng số nhớ). ${scene.hint}`;
+          feedback.className = "feedback err";
+        }
+        return;
+      }
+
+      const val = Number(answerInput.value);
+      if (answerInput.value.trim() === "" || Number.isNaN(val)) {
+        feedback.textContent = "Nhập một số nguyên trước khi kiểm tra.";
+        feedback.className = "feedback err";
+        return;
+      }
+      if (val === expected) {
+        feedback.textContent = `Đúng rồi! ${scene.label} = ${expected}.`;
+        feedback.className = "feedback ok";
+      } else {
+        feedback.textContent = `Chưa đúng. ${scene.hint}`;
+        feedback.className = "feedback err";
+      }
+    });
+
+    hintBtn.addEventListener("click", () => {
+      feedback.textContent = SCENES[activeIndex].hint;
+      feedback.className = "feedback";
+    });
+
+    nextBtn.addEventListener("click", () => {
+      selectScene((activeIndex + 1) % SCENES.length, false);
+    });
+
+    answerInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkBtn.click();
+    });
+
+    SCENES.forEach((scene, i) => {
+      const btn = document.createElement("button");
+      btn.textContent = scene.label;
+      btn.addEventListener("click", () => selectScene(i, !isPractice));
+      toolbar.appendChild(btn);
+    });
+
+    selectScene(0, true);
+  </script>
+</body>
+</html>

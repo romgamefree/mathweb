@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Toán Vui • Bốn phép tính</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/lessons.js"></script>
+  <script defer src="js/navigation.js"></script>
+  <script defer src="js/common.js"></script>
+  <script defer src="js/home.js"></script>
+</head>
+<body>
+  <header></header>
+  <main>
+    <section class="hero">
+      <svg class="left" viewBox="0 0 320 240" aria-hidden="true">
+        <path stroke="white" stroke-dasharray="7 8" stroke-width="2.4" d="M-5 169 C45 221 132 219 123 168 C116 129 47 168 97 189 Q154 213 183 120"/>
+        <g stroke="#66b7ff" stroke-width="3.6" transform="rotate(-8 180 90)">
+          <path d="M107 73 Q178 55 254 47 L191 140 L173 100 Z M173 100 L254 47 L157 91 L153 124 L177 108"/>
+          <path d="M155 121 L171 99 M156 112 L164 99" stroke-width="2"/>
+        </g>
+        <path stroke="#fff049" d="M51 43 L62 55 79 51 70 67 78 82 60 78 48 90 48 72 33 64 50 59 Z"/>
+        <path stroke="#ff7e80" d="M223 177 l22 21 m0 -24 -24 26"/>
+        <path stroke="#78e6b4" d="M283 115 v24 m-11 -11 23 -2"/>
+        <path stroke="white" d="M90 118 l3 -1 M173 33 l3 -2 M181 204 l2 1"/>
+      </svg>
+      <div>
+        <h1>Bốn phép tính</h1>
+        <svg class="underline" viewBox="0 0 440 18" aria-hidden="true"><path stroke="#fff" d="M5 13 Q158 0 435 8 M87 14 Q260 6 384 13"/></svg>
+        <p>Học từng bước, luyện tập từng dạng bài</p>
+      </div>
+      <svg class="right" viewBox="0 0 320 240" aria-hidden="true">
+        <g transform="rotate(24 180 110)" stroke="#ffe744">
+          <path d="M88 90 L271 88 272 130 88 132 Z"/>
+          <path d="M103 90 v19 m15 -19 v10 m15 -10 v10 m15 -10 v19 m15 -20 v10 m15 -10 v10 m15 -10 v19 m15 -19 v10 m15 -10 v10 m15 -10 v19 m15 -20 v10" stroke-width="2.5"/>
+        </g>
+        <path stroke="#75e4b2" d="M64 122 L127 184 42 198 Z M70 151 L94 175 61 181 Z"/>
+        <path stroke="#70baff" d="M243 31 Q249 54 266 55 Q248 59 243 79 Q240 60 222 56 Q241 49 243 31 Z M282 80 v18 m-9 -9 h18"/>
+        <path stroke="#ff8185" d="M47 60 h33 M61 46 l2 28"/>
+        <path stroke="white" d="M149 37 l2 1 M290 152 l1 2 M171 192 l2 1 M111 48 l9 11 M134 39 l3 14"/>
+        <path stroke="#ff8185" d="M207 201 q0 -22 16 -10 t16 -9 t17 -7"/>
+      </svg>
+    </section>
+    <div class="section-head">
+      <h2>Chọn phép tính</h2>
+      <div class="switch" aria-label="Kiểu hiển thị" role="group">
+        <button aria-label="Dạng lưới" aria-pressed="true" data-icon="grid"></button>
+        <button aria-label="Dạng danh sách" aria-pressed="false" data-icon="list"></button>
+      </div>
+    </div>
+    <div id="cards"></div>
+    <section id="math-facts" lang="en-US" aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Math Facts <small>EN</small></h2>
+      <p>Learn a shortcut, try it step by step, then recall it from memory.</p>
+      <div class="fact-links">
+        <a href="facts.html?topic=addition" style="--chalk:#72baff"><span>8 + 5</span><div><h3>Addition Facts</h3>Make ten &amp; add within 20</div></a>
+        <a href="facts.html?topic=subtraction" style="--chalk:#ff9393"><span>13 − 5</span><div><h3>Subtraction Facts</h3>Count back &amp; subtract within 20</div></a>
+        <a href="facts.html" style="--chalk:#ffea44"><span>6 × 7</span><div><h3>Multiplication Facts</h3>Learn the 0–10 times tables</div></a>
+        <a href="facts.html?topic=division" style="--chalk:#71e3ae"><span>42 ÷ 6</span><div><h3>Division Facts</h3>Divide evenly within 100</div></a>
+        <a href="facts.html?topic=families" style="--chalk:#c3a6ff"><span>3, 5, 8</span><div><h3>Fact Families</h3>Link three numbers in four ways</div></a>
+        <a href="facts.html?topic=mixed" style="--chalk:#ffb274"><span>+ − × ÷</span><div><h3>Mixed Practice</h3>Try all four operations</div></a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

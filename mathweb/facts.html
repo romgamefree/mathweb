@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Multiplication Facts • Toán Vui</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/facts.css">
+  <script defer src="js/navigation.js"></script>
+  <script defer src="js/fact-strategies.js"></script>
+  <script defer src="js/fact-topics.js"></script>
+  <script defer src="js/fact-pictures.js"></script>
+  <script defer src="js/facts.js"></script>
+</head>
+<body>
+  <header></header>
+  <main>
+    <div class="page-title row">
+      <h1>Multiplication facts</h1>
+      <button id="chart"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>Fact chart</button>
+    </div>
+    <div class="learning-modes" role="group" aria-label="Learning modes">
+      <button data-mode="learn" aria-pressed="true">Learn</button>
+      <button data-mode="practice" aria-pressed="false">Guided Practice</button>
+      <button data-mode="choose" aria-pressed="false">Choose a Strategy</button>
+      <button data-mode="recall" aria-pressed="false">Quick Recall</button>
+    </div>
+    <div class="workspace">
+      <section id="menu" aria-label="Strategies"></section>
+      <section id="lesson" aria-label="Activity"></section>
+    </div>
+    <footer>Math Facts · Strategies adapted from Wichita Public Schools and The Math Learning Center</footer>
+  </main>
+  <dialog aria-labelledby="modal-title">
+    <div class="row"><h2 id="modal-title"></h2><button id="close" aria-label="Close">×</button></div>
+    <div id="modal-content"></div>
+  </dialog>
+</body>
+</html>
